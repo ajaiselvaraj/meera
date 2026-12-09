@@ -1,0 +1,135 @@
+import { Download, RefreshCw, FileDown, Upload, Cpu, FolderOpen } from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { invoke } from "@tauri-apps/api/core";
+import { GithubIcon } from "../icons";
+import { SettingRow } from "./SettingRow";
+
+interface AboutTabProps {
+	appVersion: string;
+	exportStatus: string;
+	importStatus: string;
+	handleExportSettings: () => void;
+	handleImportSettings: () => void;
+	autoUpdate?: boolean;
+	toggleAutoUpdate?: () => void;
+	updateStatus?: string;
+	updateVersion?: string;
+	checkForUpdates?: () => void;
+	installUpdate?: () => void;
+}
+
+export function AboutTab({
+	appVersion,
+	exportStatus,
+	importStatus,
+	handleExportSettings,
+	handleImportSettings
+}: AboutTabProps) {
+	const getExportLabel = () => {
+		if (exportStatus === "exporting") return "Exporting...";
+		if (exportStatus === "success") return "Exported!";
+		if (exportStatus === "error") return "Export failed. Try again.";
+		return "Export Settings";
+	};
+
+	const getImportLabel = () => {
+		if (importStatus === "importing") return "Importing...";
+		if (importStatus === "success") return "Imported!";
+		if (importStatus === "error") return "Import failed. Check the file and try again.";
+		return "Import Settings";
+	};
+
+	const openConfigDir = () => {
+		invoke("open_app", { appName: "explorer.exe %APPDATA%\\com.meera.desktop" }).catch(console.error);
+	};
+
+	return (
+		<div className="about-tab-container">
+			<div className="about-header">
+				<img src="/meera.png" className="about-logo" alt="MEERA Logo" draggable={false} />
+				<h1 className="about-title">MEERA</h1>
+				<p className="about-version">DESKTOP COMPANION · VERSION {appVersion}</p>
+				<p className="about-author-highlight">
+					Created by <strong>AJAI SELVARAJ</strong>
+				</p>
+				<p className="about-credit">
+					Original open-source foundation by{" "}
+					<button
+						type="button"
+						className="about-author"
+						onClick={() => openUrl("https://github.com/ajaiselvaraj")}
+						title="Ajai Selvaraj on GitHub"
+					>
+						<GithubIcon size={12} />
+						<span>Ajai Selvaraj</span>
+					</button>{" "}
+					(GPL-3.0)
+				</p>
+			</div>
+
+			<div className="setting-group-label">Architecture & Platform</div>
+			<div className="setting-group">
+				<SettingRow
+					icon={Cpu}
+					label="Platform & Target"
+					desc="Windows 11 x64 Native Binaries • Tauri v2.11 • React 19"
+				>
+					<span style={{ fontSize: "12px", opacity: 0.75 }}>x86_64-pc-windows-msvc</span>
+				</SettingRow>
+
+				<SettingRow
+					icon={FolderOpen}
+					label="Settings Configuration File"
+					desc="Stored in %APPDATA%\com.meera.desktop\settings.json"
+					action
+					divider={false}
+					onClick={openConfigDir}
+				>
+					<span style={{ fontSize: "12px", color: "var(--bloom-accent, #007aff)" }}>
+						Open Folder
+					</span>
+				</SettingRow>
+			</div>
+
+			<div className="setting-group-label">Software Updates</div>
+			<div className="setting-group">
+				<SettingRow
+					icon={Download}
+					label="Auto Update"
+					desc="Automatic updates are currently paused for MEERA"
+				>
+					<span style={{ fontSize: "12px", opacity: 0.6 }}>Disabled</span>
+				</SettingRow>
+
+				<SettingRow
+					icon={RefreshCw}
+					label="Updates Inactive"
+					desc="Dedicated MEERA distribution channel in development"
+					action={false}
+					divider={false}
+				>
+					<span style={{ fontSize: "12px", opacity: 0.6 }}>v{appVersion} (Latest)</span>
+				</SettingRow>
+			</div>
+
+			<div className="setting-group-label setting-group-label--spaced">Backup & Restore</div>
+			<div className="setting-group">
+				<SettingRow
+					icon={FileDown}
+					label={getExportLabel()}
+					desc="Backup your personalized settings to a JSON file"
+					action
+					onClick={handleExportSettings}
+				/>
+				<SettingRow
+					icon={Upload}
+					label={getImportLabel()}
+					desc="Restore previously saved settings from a file"
+					action
+					divider={false}
+					onClick={handleImportSettings}
+				/>
+			</div>
+		</div>
+	);
+}
